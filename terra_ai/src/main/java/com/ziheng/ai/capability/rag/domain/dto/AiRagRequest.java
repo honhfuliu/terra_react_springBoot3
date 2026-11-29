@@ -10,6 +10,11 @@ import lombok.Data;
 public class AiRagRequest {
 
     /**
+     * 会话 ID（流式多轮对话使用，首次提问不传）
+     */
+    private Long sessionId;
+
+    /**
      * 知识库 ID
      */
     @NotNull(message = "知识库 ID 不能为空")

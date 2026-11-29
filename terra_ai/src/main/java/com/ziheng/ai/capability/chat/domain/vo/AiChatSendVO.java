@@ -1,5 +1,6 @@
 package com.ziheng.ai.capability.chat.domain.vo;
 
+import com.ziheng.ai.infrastructure.aimessage.domain.vo.AiChatMessageVO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 

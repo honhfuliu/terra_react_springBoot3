@@ -8,7 +8,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ziheng.ai.infrastructure.knowledge.domain.dto.DoclingChunk;
+import com.ziheng.ai.infrastructure.aiknowledge.domain.dto.DoclingChunk;
 import com.ziheng.ai.infrastructure.vector.domain.AiDocumentChunk;
 import com.ziheng.ai.infrastructure.vector.domain.dto.AiDocumentChunkQuery;
 import com.ziheng.ai.infrastructure.vector.domain.vo.AiDocumentChunkVO;
@@ -21,7 +21,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.Array;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;

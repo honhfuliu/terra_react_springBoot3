@@ -1,9 +1,9 @@
 package com.ziheng.ai.capability.retrieval.service.impl;
 
-import com.ziheng.ai.capability.embedding.AiEmbeddingService;
+import com.ziheng.ai.capability.embedding.service.AiEmbeddingService;
 import com.ziheng.ai.capability.retrieval.service.AiRetrievalService;
-import com.ziheng.ai.infrastructure.knowledge.domain.AiKnowledge;
-import com.ziheng.ai.infrastructure.knowledge.mapper.AiKnowledgeMapper;
+import com.ziheng.ai.infrastructure.aiknowledge.domain.AiKnowledge;
+import com.ziheng.ai.infrastructure.aiknowledge.mapper.AiKnowledgeMapper;
 import com.ziheng.ai.infrastructure.vector.domain.dto.AiChunkSearchResult;
 import com.ziheng.ai.infrastructure.vector.service.AiDocumentEmbeddingService;
 import com.ziheng.common.exception.BusinessException;

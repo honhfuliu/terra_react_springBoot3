@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ziheng.ai.infrastructure.knowledge.mapper.AiKnowledgeDocumentTaskMapper">
 
-    <resultMap id="BaseResultMap" type="com.ziheng.ai.infrastructure.knowledge.domain.AiKnowledgeDocumentTask">
+    <resultMap id="BaseResultMap" type="com.ziheng.ai.infrastructure.aiknowledge.domain.AiKnowledgeDocumentTask">
             <id property="id" column="id" />
             <result property="documentId" column="document_id" />
             <result property="taskType" column="task_type" />

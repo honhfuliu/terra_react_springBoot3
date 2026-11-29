@@ -4,7 +4,7 @@ import com.ziheng.ai.infrastructure.vector.domain.AiDocumentChunk;
 import com.ziheng.ai.infrastructure.vector.domain.dto.AiDocumentChunkQuery;
 import com.ziheng.ai.infrastructure.vector.domain.vo.AiDocumentChunkVO;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.ziheng.ai.infrastructure.knowledge.domain.dto.DoclingChunk;
+import com.ziheng.ai.infrastructure.aiknowledge.domain.dto.DoclingChunk;
 import com.ziheng.common.core.domain.PageResult;
 
 import java.util.List;

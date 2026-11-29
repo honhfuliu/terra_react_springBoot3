@@ -1,10 +1,9 @@
 package com.ziheng.ai.capability.chat.service;
 
 import com.ziheng.ai.capability.chat.domain.dto.AiChatSendDTO;
-import com.ziheng.ai.capability.chat.domain.vo.AiChatSendVO;
 import com.ziheng.ai.capability.chat.event.AiChatStreamEvent;
-import com.ziheng.ai.infrastructure.client.chat.AiChatResponse;
-import com.ziheng.ai.infrastructure.model.domain.vo.AiModelOptionVO;
+import com.ziheng.ai.infrastructure.aiclient.chat.AiChatResponse;
+import com.ziheng.ai.infrastructure.aimodel.domain.vo.AiModelOptionVO;
 import org.springframework.ai.chat.messages.Message;
 import reactor.core.publisher.Flux;
 
@@ -18,13 +17,6 @@ public interface AiChatService {
      */
     List<AiModelOptionVO> listChatModels();
 
-    /**
-     * 发送消息
-     *
-     * @param dto 消息DTO
-     * @return 消息VO
-     */
-    AiChatSendVO sendMessage(AiChatSendDTO dto);
 
     /**
      * 流式发送聊天消息

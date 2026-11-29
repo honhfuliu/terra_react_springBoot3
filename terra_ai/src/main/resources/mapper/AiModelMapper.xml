@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ziheng.ai.infrastructure.model.mapper.AiModelMapper">
 
-    <resultMap id="BaseResultMap" type="com.ziheng.ai.infrastructure.model.domain.AiModel">
+    <resultMap id="BaseResultMap" type="com.ziheng.ai.infrastructure.aimodel.domain.AiModel">
             <id property="id" column="id" />
             <result property="providerId" column="provider_id" />
             <result property="modelCode" column="model_code" />
@@ -22,7 +22,7 @@
             <result property="updateTime" column="update_time" />
             <result property="defaultEmbeddingDimension" column="default_embedding_dimension" />
             <result property="dimensionConfigurable" column="dimension_configurable" />
-            <result property="supportedDimensions" column="supported_dimensions" typeHandler="com.ziheng.ai.infrastructure.model.typehandler.IntegerListJsonTypeHandler"/>
+            <result property="supportedDimensions" column="supported_dimensions" typeHandler="com.ziheng.ai.infrastructure.aimodel.typehandler.IntegerListJsonTypeHandler"/>
     </resultMap>
 
     <sql id="Base_Column_List">

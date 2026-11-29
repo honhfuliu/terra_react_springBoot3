@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ziheng.ai.infrastructure.calllog.mapper.AiCallLogMapper">
 
-    <resultMap id="BaseResultMap" type="com.ziheng.ai.infrastructure.calllog.domain.AiCallLog">
+    <resultMap id="BaseResultMap" type="com.ziheng.ai.infrastructure.aicalllog.domain.AiCallLog">
             <id property="id" column="id" />
             <result property="userId" column="user_id" />
             <result property="sessionId" column="session_id" />
@@ -32,7 +32,7 @@
     </sql>
 
     <!-- 全局调用统计：总调用次数、Token总消耗、成功/失败次数 -->
-    <select id="selectGlobalStats" resultType="com.ziheng.ai.infrastructure.calllog.domain.vo.AiCallLogStatsVO">
+    <select id="selectGlobalStats" resultType="com.ziheng.ai.infrastructure.aicalllog.domain.vo.AiCallLogStatsVO">
         SELECT
             COUNT(*) AS totalCalls,
             COALESCE(SUM(total_tokens), 0) AS totalTokens,
@@ -42,7 +42,7 @@
     </select>
 
     <!-- 模型消耗统计：仅成功调用且有有效Token，按总Token降序 -->
-    <select id="selectModelConsumption" resultType="com.ziheng.ai.infrastructure.calllog.domain.vo.AiModelConsumptionVO">
+    <select id="selectModelConsumption" resultType="com.ziheng.ai.infrastructure.aicalllog.domain.vo.AiModelConsumptionVO">
         SELECT
             model_name AS modelName,
             provider_name AS providerName,

@@ -2,26 +2,26 @@ package com.ziheng.ai.capability.chat.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.ziheng.ai.capability.chat.domain.dto.AiChatSendDTO;
-import com.ziheng.ai.capability.chat.domain.entity.AiChatMessage;
-import com.ziheng.ai.capability.chat.domain.entity.AiChatSession;
-import com.ziheng.ai.capability.chat.domain.vo.AiChatMessageVO;
-import com.ziheng.ai.capability.chat.domain.vo.AiChatSendVO;
+import com.ziheng.ai.infrastructure.aimessage.domain.AiChatMessage;
+import com.ziheng.ai.infrastructure.aimessage.domain.vo.AiChatMessageVO;
+import com.ziheng.ai.infrastructure.aisession.domain.AiChatSession;
+import com.ziheng.ai.capability.chat.domain.enums.ChatType;
 import com.ziheng.ai.capability.chat.domain.vo.AiChatStreamStartVO;
 import com.ziheng.ai.capability.chat.event.AiChatStreamEvent;
-import com.ziheng.ai.capability.chat.service.AiChatMessageService;
+import com.ziheng.ai.infrastructure.aimessage.service.AiChatMessageService;
 import com.ziheng.ai.capability.chat.service.AiChatService;
-import com.ziheng.ai.capability.chat.service.AiChatSessionService;
+import com.ziheng.ai.infrastructure.aisession.service.AiChatSessionService;
 import com.ziheng.ai.common.enums.AiModelType;
 import com.ziheng.ai.config.AiProperties;
-import com.ziheng.ai.infrastructure.calllog.domain.AiCallLog;
-import com.ziheng.ai.infrastructure.calllog.service.AiCallLogService;
-import com.ziheng.ai.infrastructure.client.chat.AiChatClient;
-import com.ziheng.ai.infrastructure.client.chat.AiChatResponse;
-import com.ziheng.ai.infrastructure.client.context.AiChatContext;
-import com.ziheng.ai.infrastructure.client.factory.AiChatClientFactory;
-import com.ziheng.ai.infrastructure.model.domain.vo.AiModelOptionVO;
-import com.ziheng.ai.infrastructure.model.service.AiModelService;
-import com.ziheng.ai.infrastructure.provider.service.AiProviderService;
+import com.ziheng.ai.infrastructure.aicalllog.domain.AiCallLog;
+import com.ziheng.ai.infrastructure.aicalllog.service.AiCallLogService;
+import com.ziheng.ai.infrastructure.aiclient.chat.AiChatClient;
+import com.ziheng.ai.infrastructure.aiclient.chat.AiChatResponse;
+import com.ziheng.ai.infrastructure.aiclient.context.AiChatContext;
+import com.ziheng.ai.infrastructure.aiclient.factory.AiChatClientFactory;
+import com.ziheng.ai.infrastructure.aimodel.domain.vo.AiModelOptionVO;
+import com.ziheng.ai.infrastructure.aimodel.service.AiModelService;
+import com.ziheng.ai.infrastructure.aiprovider.service.AiProviderService;
 import com.ziheng.common.exception.BusinessException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -77,56 +77,7 @@ public class AiChatServiceImpl implements AiChatService {
         return aiModelService.listAvailableModels(AiModelType.CHAT.getCode());
     }
 
-    /**
-     * 发送消息
-     *
-     * @param dto 消息DTO
-     * @return 消息VO
-     */
-    @Override
-    public AiChatSendVO sendMessage(AiChatSendDTO dto) {
-        // 1. 检查 AI 对话功能是否开启
-        if (!aiProperties.getChat().isEnabled()) {
-            throw new BusinessException("AI 对话功能已关闭");
-        }
-        // 2. 创建指定模型的 ChatClient
-        AiChatContext aiChatContext = aiChatClientFactory.create(dto.getModelId());
-        // 3. 获取当前登录用户 ID
-        Long userId = StpUtil.getLoginIdAsLong();
-        // 4. 获取或创建会话
-        AiChatSession session = aiChatSessionService.getOrCreateSession(dto.getSessionId(), userId, dto.getMessage());
-        // 5. 保存用户消息
-        AiChatMessage userMessage = aiChatMessageService.saveUserMessage(session.getId(), dto.getMessage());
-        //  6. 保存调用日志
-        AiCallLog callLog = new AiCallLog();
-        callLog.setUserId(userId);
-        callLog.setSessionId(session.getId());
-        callLog.setProviderId(aiChatContext.getProvider().getId());
-        callLog.setProviderName(aiChatContext.getProvider().getProviderName());
-        callLog.setModelId(aiChatContext.getModel().getId());
-        callLog.setModelName(aiChatContext.getModel().getModelName());
-        callLog.setCallType(AiModelType.CHAT.getCode());
-        Long logId = aiCallLogService.createCallLog(callLog);
 
-        try {
-            // 7. 查询历史消息并转换为 Spring AI 消息
-            List<Message> messages = aiChatMessageService.loadConversationContext(session.getId());
-            // 8. 调用 AI 模型
-            AiChatResponse chat = aiChatClient.chat(aiChatContext.getChatClient(), messages);
-            // 9. 保存 AI 回复
-            AiChatMessage assistantMessage = aiChatMessageService.saveAssistantMessage(session.getId(), chat.getContent(), aiChatContext.getModel(), aiChatContext.getProvider(),chat.getTotalTokens());
-            // 10. 更新会话时间
-            aiChatSessionService.updateSessionTime(session);
-            // 11. 更新 AI 调用日志
-            aiCallLogService.successCallLog(logId, assistantMessage.getId(), chat.getPromptTokens(), chat.getCompletionTokens(), chat.getTotalTokens());
-            // 12. 构建并返回结果
-            return new AiChatSendVO(session.getId(), session.getTitle(), AiChatMessageVO.from(userMessage), AiChatMessageVO.from(assistantMessage));
-        } catch (Exception e) {
-            aiCallLogService.failCallLog(logId, e.getMessage());
-            throw e;
-
-        }
-    }
 
     /**
      * 流式消息
@@ -146,7 +97,7 @@ public class AiChatServiceImpl implements AiChatService {
             // 创建 AI 聊天上下文
             AiChatContext aiChatContext = aiChatClientFactory.create(dto.getModelId());
             // 创建或校验会话
-            AiChatSession session = aiChatSessionService.getOrCreateSession(dto.getSessionId(), userId, dto.getMessage());
+            AiChatSession session = aiChatSessionService.getOrCreateSession(dto.getSessionId(), userId, dto.getMessage(), ChatType.CHAT.name(), null);
             // 保存用户消息
             AiChatMessage userMessage = aiChatMessageService.saveUserMessage(session.getId(), dto.getMessage());
 
@@ -164,7 +115,7 @@ public class AiChatServiceImpl implements AiChatService {
             // 加载历史对话上下文
             List<Message> messages = aiChatMessageService.loadConversationContext(session.getId());
             // 构建开始事件
-            AiChatStreamStartVO startVO = new AiChatStreamStartVO(session.getId(), session.getTitle(), AiChatMessageVO.from(userMessage));
+            AiChatStreamStartVO startVO = new AiChatStreamStartVO(session.getId(), session.getTitle(), AiChatMessageVO.from(userMessage, null));
             // 累计 AI 完整回复
             StringBuilder answer = new StringBuilder();
             // 保存 AI 回复消息 ID
@@ -192,13 +143,13 @@ public class AiChatServiceImpl implements AiChatService {
                 // 获取完整 AI 回复
                 String content = answer.toString();
                 // 保存 AI 回复
-                AiChatMessage assistantMessage = aiChatMessageService.saveAssistantMessage(session.getId(), content, aiChatContext.getModel(), aiChatContext.getProvider(), usageRef.get().getTotalTokens());
+                AiChatMessage assistantMessage = aiChatMessageService.saveAssistantMessage(session.getId(), content, aiChatContext.getModel(), aiChatContext.getProvider(), usageRef.get().getTotalTokens(), null);
                 // 保存消息 ID，供调用日志使用
                 messageIdRef.set(assistantMessage.getId());
                 // 更新会话时间
                 aiChatSessionService.updateSessionTime(session);
                 // 转换为消息 VO
-                AiChatMessageVO assistantMessageVO = AiChatMessageVO.from(assistantMessage);
+                AiChatMessageVO assistantMessageVO = AiChatMessageVO.from(assistantMessage, null);
                 // 构建 complete 事件
                 return new AiChatStreamEvent("complete", assistantMessageVO);
             }));
@@ -215,7 +166,6 @@ public class AiChatServiceImpl implements AiChatService {
             // 异常
             .doOnError(ex -> {
                 log.error("AI 流式聊天发生异常，logId={}", logId, ex);
-
                 aiCallLogService.failCallLog(logId, ex.getMessage());
             })
             // 用户取消

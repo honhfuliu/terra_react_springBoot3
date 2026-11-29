@@ -2,9 +2,9 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.ziheng.ai.capability.chat.mapper.AiChatMessageMapper">
+<mapper namespace="com.ziheng.ai.infrastructure.aimessage.mapper.AiChatMessageMapper">
 
-    <resultMap id="BaseResultMap" type="com.ziheng.ai.capability.chat.domain.entity.AiChatMessage">
+    <resultMap id="BaseResultMap" type="com.ziheng.ai.infrastructure.aimessage.domain.AiChatMessage">
             <id property="id" column="id" />
             <result property="sessionId" column="session_id" />
             <result property="role" column="role" />
