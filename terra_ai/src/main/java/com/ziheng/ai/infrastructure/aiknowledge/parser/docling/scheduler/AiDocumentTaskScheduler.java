@@ -98,16 +98,21 @@ public class AiDocumentTaskScheduler {
         AiKnowledgeDocument document = documentService.getById(task.getDocumentId());
         if (document == null){
             log.error("文档不存在， documentId={}",  task.getDocumentId());
-            taskService.markFailed(task.getId(), "文档不存在");
+            taskService.markFailedDirect(task.getId(), "文档不存在");
             return;
         }
         try {
             String taskId = doclingResultService.submitParseTask(document.getFilePath(), document.getFileName(), document.getId(), DocumentFormat.fromExtension(document.getFileExt()));
             taskService.markProcessing(task.getId(), taskId);
-        } catch (IOException e) {
+        } catch (Exception e) {
             log.error("提交解析任务失败，taskId={}, documentId={}, knowledgeId={}", task.getId(), task.getDocumentId(), document.getKnowledgeId(), e);
-            taskService.markFailed(task.getId(), "提交解析任务失败");
-            throw new RuntimeException(e);
+            String errorMessage = "提交解析任务失败：" + e.getMessage();
+            try {
+                documentService.markParseFailedDirect(document.getId(), task.getId(), errorMessage);
+            } catch (Exception updateException) {
+                log.error("更新文档解析失败状态异常，taskId={}, documentId={}", task.getId(), document.getId(), updateException);
+                taskService.markFailedDirect(task.getId(), errorMessage);
+            }
         }
     }
 
@@ -205,13 +210,13 @@ public class AiDocumentTaskScheduler {
         AiKnowledgeDocument document = documentService.getById(task.getDocumentId());
         if (document == null){
             log.error("文档不存在， documentId={}",  task.getDocumentId());
-            taskService.markFailed(task.getId(), "文档不存在");
+            taskService.markFailedDirect(task.getId(), "文档不存在");
             return;
         }
         AiKnowledge knowledge = aiKnowledgeService.getById(document.getKnowledgeId());
         if (knowledge == null){
             log.error("知识库不存在， documentId={}, knowledgeId={}",  task.getDocumentId(), document.getKnowledgeId());
-            taskService.markFailed(task.getId(), "知识库不存在");
+            taskService.markFailedDirect(task.getId(), "知识库不存在");
             return;
         }
         try {
@@ -219,9 +224,14 @@ public class AiDocumentTaskScheduler {
             // 更新chunk任务状态为处理中
             documentService.markChunkProcessing(document.getId(), task.getId(), taskId);
         } catch (Exception e) {
-            log.error("提交解析任务失败，taskId={}, documentId={}, knowledgeId={}", task.getId(), task.getDocumentId(), document.getKnowledgeId(), e);
-            taskService.markFailed(task.getId(), "提交切分任务失败");
-            throw new RuntimeException(e);
+            log.error("提交切分任务失败，taskId={}, documentId={}, knowledgeId={}", task.getId(), task.getDocumentId(), document.getKnowledgeId(), e);
+            String errorMessage = "提交切分任务失败：" + e.getMessage();
+            try {
+                documentService.markChunkFailedDirect(document.getId(), task.getId(), errorMessage);
+            } catch (Exception updateException) {
+                log.error("更新文档切片失败状态异常，taskId={}, documentId={}", task.getId(), document.getId(), updateException);
+                taskService.markFailedDirect(task.getId(), errorMessage);
+            }
         }
     }
 

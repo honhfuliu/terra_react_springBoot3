@@ -54,6 +54,14 @@ public interface AiKnowledgeDocumentTaskService extends IService<AiKnowledgeDocu
      */
     DocumentTaskStatus markFailed(Long taskId, String errorMessage);
 
+    /**
+     * 更新任务为最终失败（不走重试）
+     *
+     * @param taskId       任务ID
+     * @param errorMessage 失败原因
+     */
+    DocumentTaskStatus markFailedDirect(Long taskId, String errorMessage);
+
 
     /**
      * 删除文档对应的所有处理任务

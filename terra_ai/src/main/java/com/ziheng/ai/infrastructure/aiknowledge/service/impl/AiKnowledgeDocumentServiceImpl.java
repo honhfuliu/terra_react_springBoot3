@@ -225,6 +225,20 @@ public class AiKnowledgeDocumentServiceImpl extends ServiceImpl<AiKnowledgeDocum
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
+    public void markParseFailedDirect(Long documentId, Long taskId, String errorMessage) {
+        taskService.markFailedDirect(taskId, errorMessage);
+
+        AiKnowledgeDocument document = new AiKnowledgeDocument();
+        document.setId(documentId);
+        document.setParseStatus(AiDocumentProcessStatus.FAILED.getCode());
+        document.setProcessEndTime(new Date());
+        if (baseMapper.updateById(document) != 1) {
+            throw new BusinessException("更新文档解析状态失败");
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public void markParseFailed(Long documentId, Long taskId, String errorMessage) {
         // 更新任务表
         DocumentTaskStatus taskStatus = taskService.markFailed(taskId, errorMessage);
@@ -357,6 +371,20 @@ public class AiKnowledgeDocumentServiceImpl extends ServiceImpl<AiKnowledgeDocum
     /**
      * 标记文档切片失败，并同步更新任务状态
      */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void markChunkFailedDirect(Long documentId, Long taskId, String errorMessage) {
+        taskService.markFailedDirect(taskId, errorMessage);
+
+        AiKnowledgeDocument document = new AiKnowledgeDocument();
+        document.setId(documentId);
+        document.setChunkStatus(AiDocumentProcessStatus.FAILED.getCode());
+        document.setProcessEndTime(new Date());
+        if (baseMapper.updateById(document) != 1) {
+            throw new BusinessException("更新文档切片状态失败");
+        }
+    }
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void markChunkFailed(Long documentId, Long taskId, String errorMessage) {

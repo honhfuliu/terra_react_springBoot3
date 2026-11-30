@@ -192,10 +192,13 @@ public class AiProviderServiceImpl extends ServiceImpl<AiProviderMapper, AiProvi
         if (getById(id) == null) {
             throw new BusinessException("提供商不存在");
         }
-        // 删除供应商下的所有模型
-        LambdaQueryWrapper<AiModel> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(AiModel::getProviderId, id);
-        aiModelMapper.delete(wrapper);
+
+        // 供应商下还有模型时不允许删除，需先逐个删除模型
+        Long modelCount = aiModelMapper.selectCount(new LambdaQueryWrapper<AiModel>()
+                .eq(AiModel::getProviderId, id));
+        if (modelCount != null && modelCount > 0) {
+            throw new BusinessException("该供应商下还存在模型，请先删除该供应商下的模型后再删除供应商");
+        }
 
         removeById(id);
     }

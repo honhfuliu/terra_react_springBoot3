@@ -156,6 +156,24 @@ public class AiKnowledgeDocumentTaskServiceImpl extends ServiceImpl<AiKnowledgeD
         return status;
     }
 
+    /**
+     * 标记任务为最终失败（不走重试）
+     */
+    @Override
+    public DocumentTaskStatus markFailedDirect(Long taskId, String errorMessage) {
+        AiKnowledgeDocumentTask task = this.getById(taskId);
+        if (task == null) {
+            throw new BusinessException("文档处理任务不存在");
+        }
+        task.setErrorMessage(errorMessage);
+        task.setTaskStatus(DocumentTaskStatus.FAILED.getCode());
+        task.setEndTime(new Date());
+        if (!this.updateById(task)) {
+            throw new BusinessException("更新文档处理任务失败");
+        }
+        return DocumentTaskStatus.FAILED;
+    }
+
     @Override
     public void deleteByDocumentId(Long documentId) {
         if (documentId == null) {

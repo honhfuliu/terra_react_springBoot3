@@ -4,12 +4,14 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.ziheng.ai.infrastructure.aiknowledge.domain.AiKnowledge;
+import com.ziheng.ai.infrastructure.aiknowledge.domain.AiKnowledgeDocument;
 import com.ziheng.ai.infrastructure.aiknowledge.domain.dto.AiKnowledgeQuery;
 import com.ziheng.ai.infrastructure.aiknowledge.domain.dto.AiKnowledgeSaveDTO;
 import com.ziheng.ai.infrastructure.aiknowledge.domain.vo.AiKnowledgeDetailVO;
 import com.ziheng.ai.infrastructure.aiknowledge.domain.vo.AiKnowledgeListVO;
 import com.ziheng.ai.infrastructure.aiknowledge.domain.vo.AiKnowledgeOptionVO;
 import com.ziheng.ai.infrastructure.aiknowledge.domain.vo.AiKnowledgeStatsVO;
+import com.ziheng.ai.infrastructure.aiknowledge.service.AiKnowledgeDocumentService;
 import com.ziheng.ai.infrastructure.aiknowledge.service.AiKnowledgeService;
 import com.ziheng.ai.infrastructure.aiknowledge.mapper.AiKnowledgeMapper;
 import com.ziheng.ai.infrastructure.aimodel.domain.AiModel;
@@ -55,10 +57,13 @@ public class AiKnowledgeServiceImpl extends ServiceImpl<AiKnowledgeMapper, AiKno
 
     private final AiModelService aiModelService;
     private final AiProviderService aiProviderService;
+    private final AiKnowledgeDocumentService aiKnowledgeDocumentService;
 
-    public AiKnowledgeServiceImpl(AiModelService aiModelService, AiProviderService aiProviderService) {
+    public AiKnowledgeServiceImpl(AiModelService aiModelService, AiProviderService aiProviderService,
+                                  AiKnowledgeDocumentService aiKnowledgeDocumentService) {
         this.aiModelService = aiModelService;
         this.aiProviderService = aiProviderService;
+        this.aiKnowledgeDocumentService = aiKnowledgeDocumentService;
     }
 
     /**
@@ -132,6 +137,13 @@ public class AiKnowledgeServiceImpl extends ServiceImpl<AiKnowledgeMapper, AiKno
         if (getById(id) == null) {
             throw new BusinessException("知识库不存在");
         }
+
+        Long documentCount = aiKnowledgeDocumentService.count(new LambdaQueryWrapper<AiKnowledgeDocument>()
+                .eq(AiKnowledgeDocument::getKnowledgeId, id));
+        if (documentCount != null && documentCount > 0) {
+            throw new BusinessException("该知识库下还存在文档，请先删除下面的文档后再删除知识库");
+        }
+
         removeById(id);
     }
 

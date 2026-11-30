@@ -7,6 +7,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.ziheng.ai.common.enums.AiModelType;
 import com.ziheng.ai.infrastructure.aiclient.context.AiModelContext;
+import com.ziheng.ai.infrastructure.aiknowledge.domain.AiKnowledge;
+import com.ziheng.ai.infrastructure.aiknowledge.mapper.AiKnowledgeMapper;
 import com.ziheng.ai.infrastructure.aimodel.domain.AiModel;
 import com.ziheng.ai.infrastructure.aimodel.domain.dto.AiModelQuery;
 import com.ziheng.ai.infrastructure.aimodel.domain.dto.AiModelSaveDTO;
@@ -47,9 +49,11 @@ public class AiModelServiceImpl extends ServiceImpl<AiModelMapper, AiModel>
     private static final Set<Integer> ALLOWED_EMBEDDING_DIMENSIONS = Set.of(768, 1024, 1536, 2048, 3072, 4096);
 
     private final AiProviderService aiProviderService;
+    private final AiKnowledgeMapper aiKnowledgeMapper;
 
-    public AiModelServiceImpl(AiProviderService aiProviderService) {
+    public AiModelServiceImpl(AiProviderService aiProviderService, AiKnowledgeMapper aiKnowledgeMapper) {
         this.aiProviderService = aiProviderService;
+        this.aiKnowledgeMapper = aiKnowledgeMapper;
     }
 
     @Override
@@ -103,9 +107,20 @@ public class AiModelServiceImpl extends ServiceImpl<AiModelMapper, AiModel>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
-        if (getById(id) == null) {
+        AiModel model = getById(id);
+        if (model == null) {
             throw new BusinessException("模型不存在");
         }
+
+        if (AiModelType.EMBEDDING.getCode().equals(model.getModelType())) {
+            Long knowledgeCount = aiKnowledgeMapper.selectCount(
+                    new LambdaQueryWrapper<AiKnowledge>()
+                            .eq(AiKnowledge::getEmbeddingModelId, id));
+            if (knowledgeCount != null && knowledgeCount > 0) {
+                throw new BusinessException("该向量模型已被知识库关联，请先删除关联的知识库后再删除模型");
+            }
+        }
+
         removeById(id);
     }
 

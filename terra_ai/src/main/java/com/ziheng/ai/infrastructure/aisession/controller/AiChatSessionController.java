@@ -25,7 +25,7 @@ public class AiChatSessionController {
     /**
      * 会话分页查询
      */
-    @GetMapping("/session/page")
+    @GetMapping("/page")
     @Operation(summary = "分页查询聊天会话")
     public R<PageResult<AiChatSessionVO>> sessions(AiChatSessionQuery query) {
         return R.ok(aiChatSessionService.pageSessions(query, ChatType.CHAT.name()));
@@ -44,7 +44,7 @@ public class AiChatSessionController {
     /**
      * 删除会话（连同会话下所有聊天消息一起物理删除）
      */
-    @PostMapping("/session/delete/{sessionId}")
+    @PostMapping("/delete/{sessionId}")
     @Operation(summary = "删除会话")
     public R<Void> deleteSession(@PathVariable("sessionId") Long sessionId) {
         aiChatSessionService.deleteSession(sessionId);

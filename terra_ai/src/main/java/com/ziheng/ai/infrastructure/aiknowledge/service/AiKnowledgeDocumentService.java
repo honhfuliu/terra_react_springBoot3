@@ -59,6 +59,11 @@ public interface AiKnowledgeDocumentService extends IService<AiKnowledgeDocument
     void markParseFailed(Long documentId, Long taskId, String errorMessage);
 
     /**
+     * 解析提交阶段失败，直接置为最终失败（不走重试）
+     */
+    void markParseFailedDirect(Long documentId, Long taskId, String errorMessage);
+
+    /**
      * 标记文档切片任务已提交
      *
      * @param documentId 文档ID
@@ -76,6 +81,11 @@ public interface AiKnowledgeDocumentService extends IService<AiKnowledgeDocument
      * 切片失败，更新文档和任务状态
      */
     void markChunkFailed(Long documentId, Long taskId, String errorMessage);
+
+    /**
+     * 切片提交阶段失败，直接置为最终失败（不走重试）
+     */
+    void markChunkFailedDirect(Long documentId, Long taskId, String errorMessage);
 
     /**
      * 向量化成功，更新文档和任务状态
