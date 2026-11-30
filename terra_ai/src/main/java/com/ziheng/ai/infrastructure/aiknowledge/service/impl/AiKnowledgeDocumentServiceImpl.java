@@ -603,11 +603,9 @@ public class AiKnowledgeDocumentServiceImpl extends ServiceImpl<AiKnowledgeDocum
      * @param fileMd5 文件MD5
      */
     private void validateDuplicate(Long knowledgeId, String fileMd5) {
-        Long count = baseMapper.selectCount(
-                new LambdaQueryWrapper<AiKnowledgeDocument>()
+        Long count = baseMapper.selectCount(new LambdaQueryWrapper<AiKnowledgeDocument>()
                         .eq(AiKnowledgeDocument::getKnowledgeId, knowledgeId)
-                        .eq(AiKnowledgeDocument::getFileMd5, fileMd5)
-        );
+                        .eq(AiKnowledgeDocument::getFileMd5, fileMd5));
 
         if (count > 0) {
             throw new BusinessException("该文件已存在于当前知识库中，请勿重复上传");
